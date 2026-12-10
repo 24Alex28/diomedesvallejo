@@ -1,25 +1,23 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
+
 export const metadata: Metadata = {
-  title: "Diomedes Vallejo",
-  description: "Full Stack Developer portfolio of Diomedes Vallejo: web applications built with Next.js, React, Spring Boot and PostgreSQL.",
-   verification: {
-    google: "3qdW_tW_8VE13q0GOD0zkU2o0CNWev-JIYy4grJZHec", 
+  title: "Diomedes Vallejo | Full stack developer",
+  description: "Full stack developer Diomedes Vallejo builds web systems for Claro, ISFODOSU and Milett with Next.js, React, Spring Boot and PostgreSQL.",
+  verification: {
+    google: "3qdW_tW_8VE13q0GOD0zkU2o0CNWev-JIYy4grJZHec",
+  },
+  openGraph: {
+    title: "Diomedes Vallejo | Full stack developer",
+    description: "Ideas into software that people use.",
+    images: ["/heroImage.jpeg"],
+    type: "website",
   },
 };
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-
+export const viewport: Viewport = {
+  themeColor: "#ffffff",
+};
 
 export default function RootLayout({
   children,
@@ -28,10 +26,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <head/>
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
