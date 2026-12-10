@@ -23,9 +23,9 @@ const tone = (id?: string) => bands[id ?? ""] ?? fallback;
 const vars = (id?: string) => { const b = tone(id); return { "--bg": b.bg, "--fg": b.fg, "--accent": b.accent } as CSSProperties; };
 
 const facts = [
-  { value: "7M+", label: "transactions a month through a system I built for Claro" },
-  { value: "2020", label: "the year I started shipping software for clients" },
-  { value: String(ordered.length), label: "systems in production today" },
+  { value: "7M+", label: "transactions a month on my Claro system" },
+  { value: "2020", label: "my first client project" },
+  { value: String(ordered.length), label: "systems in production" },
 ];
 
 export default function Home() {

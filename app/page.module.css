@@ -681,15 +681,15 @@
 
 @media (max-width: 560px) {
   .facts {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    gap: 14px;
   }
 
-  .facts div {
-    display: grid;
-    grid-template-columns: 90px 1fr;
-    align-items: baseline;
-    gap: 12px;
+  .facts dt {
+    font-size: 22px;
+  }
+
+  .facts dd {
+    font-size: 13px;
   }
 
   .story dl {
