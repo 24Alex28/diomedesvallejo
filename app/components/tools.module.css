@@ -153,7 +153,17 @@
   list-style: none;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  gap: 28px;
+}
+
+/* dashed track that shows through the gaps between steps */
+.pipeline::before {
+  content: "";
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 40px;
+  border-top: 2px dashed color-mix(in srgb, var(--tone) 35%, transparent);
 }
 
 .stage {
@@ -171,14 +181,14 @@
 .stage:not(:last-child)::after {
   content: "";
   position: absolute;
-  right: -13px;
-  top: 40px;
-  width: 10px;
-  height: 10px;
-  border-top: 2px solid var(--tone);
-  border-right: 2px solid var(--tone);
-  transform: rotate(45deg);
-  z-index: 1;
+  right: -29px;
+  top: 25px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--tone) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 16px no-repeat;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone) 6%, #f7f8fa), 0 6px 14px -4px color-mix(in srgb, var(--tone) 60%, transparent);
+  z-index: 2;
 }
 
 .stageLogos {
@@ -217,7 +227,16 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /* Build sits at the end of the first row: point down-left to Store */
   .stage:nth-child(2)::after {
+    right: auto;
+    top: auto;
+    left: -29px;
+    bottom: -29px;
+    transform: rotate(135deg);
+  }
+
+  .pipeline::before {
     display: none;
   }
 }
@@ -236,17 +255,20 @@
 @media (max-width: 560px) {
   .pipeline {
     grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+  }
+
+  .pipeline {
+    gap: 30px;
   }
 
   .stage:not(:last-child)::after,
   .stage:nth-child(2)::after {
     display: block;
     right: auto;
-    left: 50%;
+    left: calc(50% - 15px);
     top: auto;
-    bottom: -12px;
-    transform: rotate(135deg);
+    bottom: -30px;
+    transform: rotate(90deg);
   }
 
   .logoTile,
