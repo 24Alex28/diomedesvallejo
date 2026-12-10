@@ -2,17 +2,19 @@
 import Image from "next/image";
 import styles from "./page.module.css";
 import { Comfortaa, Zen_Loop } from "next/font/google";
-import { ArrowRightOutlined, BulbFilled, CheckCircleOutlined, CloseOutlined, ExportOutlined, LockFilled, SettingOutlined } from "@ant-design/icons";
+import { ArrowLeftOutlined, ArrowRightOutlined, MailFilled, BulbFilled, CheckCircleOutlined, CloseOutlined, ExportOutlined, LockFilled, SettingOutlined } from "@ant-design/icons";
 import { aboutMe, challenges, project, projects, stack, tech } from "@/utils";
 import ScrollReveal from "@/hook";
 import Contact from "@/UI/contact";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 
 const font = Comfortaa({
   subsets: ["latin"],
 })
 const font_1 = Zen_Loop({ subsets: ["latin-ext"], weight: "400" })
+
+const ordered = [...projects.filter(p => p.featured), ...projects.filter(p => !p.featured)];
 
 const navLinks = [
   { href: '#about', label: 'About' },
@@ -80,50 +82,90 @@ function ProjectCard({ project: p, onOpen }: { project: project, onOpen: () => v
   )
 }
 
-function ProjectModal({ project, onClose }: { project: project, onClose: () => void }) {
+function ProjectModal({ project, onClose, onPrev, onNext, position }: { project: project, onClose: () => void, onPrev: () => void, onNext: () => void, position: string }) {
   const details = challenges.find(c => c.id && c.id === project.id);
+  const title = project.title.split(' | ')[0];
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowLeft') onPrev();
+      if (e.key === 'ArrowRight') onNext();
+    };
     document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose, onPrev, onNext]);
+
+  useEffect(() => {
     document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    }
-  }, [onClose]);
+    return () => { document.body.style.overflow = '' };
+  }, []);
+
+  const steps = details ? [
+    { key: 'challenge', label: 'Challenge', icon: <SettingOutlined />, text: details.challenge },
+    { key: 'solution', label: 'Solution', icon: <BulbFilled />, text: details.solution },
+    { key: 'result', label: 'Result', icon: <CheckCircleOutlined />, text: details.result },
+  ] : [];
 
   return (
     <div className={styles.modalBackdrop} onClick={onClose}>
-      <div className={styles.modal} role="dialog" aria-modal="true" aria-label={project.title} onClick={e => e.stopPropagation()}>
-        <button className={styles.modalClose} onClick={onClose} aria-label="Close"><CloseOutlined /></button>
-        <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
-          <ProjectLogo photo={project.companyPhoto} name={project.companyName} size={64} />
-          <div style={{ flex: 1, minWidth: 200, paddingRight: 36 }}>
-            <h2 style={{ color: "white", fontSize: 24, marginBottom: 8 }}>{project.title}</h2>
-            <StatusBadge link={project.projectLink} />
+      <div className={styles.modal} role="dialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()}>
+        <div className={styles.modalScroll} key={project.title}>
+          <div className={styles.modalHero}>
+            <button className={styles.modalClose} onClick={onClose} aria-label="Close"><CloseOutlined /></button>
+            <div className={styles.cardHeader}>
+              <div className={styles.cardLogo}><ProjectLogo photo={project.companyPhoto} name={project.companyName} size={56} /></div>
+              <span className={styles.cardCompany}>{project.companyName}</span>
+            </div>
+            <h2 className={styles.modalTitle}>{title}</h2>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <StatusBadge link={project.projectLink} />
+              {project.featured && <span className={`${styles.badge} ${styles.badgeFeatured}`}>★ Featured</span>}
+            </div>
+            <p className={styles.modalLead}>{project.description}</p>
           </div>
+
+          {project.highlights && <div className={styles.modalSection}>
+            <p className={styles.sectionLabel}>Key features</p>
+            <div className={styles.featureGrid}>
+              {project.highlights.map(h => <div key={h} className={styles.featureItem}><CheckCircleOutlined /> <span>{h}</span></div>)}
+            </div>
+          </div>}
+
+          {steps.length > 0 && <div className={styles.modalSection}>
+            <p className={styles.sectionLabel}>The story</p>
+            <ol className={styles.timeline}>
+              {steps.map(step =>
+                <li key={step.key} className={`${styles.timelineItem} ${styles[step.key]}`}>
+                  <span className={styles.timelineIcon}>{step.icon}</span>
+                  <div>
+                    <p className={styles.timelineLabel}>{step.label}</p>
+                    <p className={styles.timelineText}>{step.text}</p>
+                  </div>
+                </li>)}
+            </ol>
+          </div>}
+
+          <div className={styles.modalSection}>
+            <p className={styles.sectionLabel}>Built with</p>
+            <StackChips items={project.stack} />
+          </div>
+
+          {!project.projectLink && <div className={styles.privateNote}>
+            <LockFilled /> <span>This is an internal system for the organization&apos;s staff, so it isn&apos;t open to the public. I&apos;m happy to walk you through it in a call.</span>
+          </div>}
         </div>
 
-        <p style={{ fontSize: 17, lineHeight: 1.6 }}>{project.description}</p>
-
-        {project.highlights && <ul className={styles.highlights}>
-          {project.highlights.map(h => <li key={h}><CheckCircleOutlined style={{ color: "#4ade80" }} /> {h}</li>)}
-        </ul>}
-
-        {details && <div style={{ display: "flex", flexDirection: "column", gap: 12, borderTop: "1px solid #333", paddingTop: 16 }}>
-          <p><span className={styles.label}><SettingOutlined style={{ color: "orange" }} /> Challenge: </span>{details.challenge}</p>
-          <p><span className={styles.label}><BulbFilled style={{ color: "yellow" }} /> Solution: </span>{details.solution}</p>
-          <p><span className={styles.label}><CheckCircleOutlined style={{ color: "#4ade80" }} /> Results: </span>{details.result}</p>
-        </div>}
-
-        <StackChips items={project.stack} />
-
-        {project.projectLink
-          ? <a className={`${styles.button} ${styles.buttonPrimary}`} href={project.projectLink} target="_blank" rel="noopener noreferrer">Visit site <ExportOutlined /></a>
-          : <div className={styles.privateNote}>
-            <LockFilled /> This is an internal system for the organization&apos;s staff, so it isn&apos;t open to the public. I&apos;m happy to walk you through it in a call.
-          </div>}
+        <div className={styles.modalFooter}>
+          <div className={styles.modalNav}>
+            <button onClick={onPrev} aria-label="Previous project"><ArrowLeftOutlined /></button>
+            <span>{position}</span>
+            <button onClick={onNext} aria-label="Next project"><ArrowRightOutlined /></button>
+          </div>
+          {project.projectLink
+            ? <a className={styles.cardVisit} href={project.projectLink} target="_blank" rel="noopener noreferrer">Visit site <ExportOutlined /></a>
+            : <a className={styles.cardVisit} href="https://mail.google.com/mail/?view=cm&fs=1&to=01davp@gmail.com&su=Project%20demo" target="_blank" rel="noopener noreferrer"><MailFilled /> Request a demo</a>}
+        </div>
       </div>
     </div>
   )
@@ -131,6 +173,10 @@ function ProjectModal({ project, onClose }: { project: project, onClose: () => v
 
 export default function Home() {
   const [selected, setSelected] = useState<project | null>(null);
+  const selectedIndex = selected ? ordered.indexOf(selected) : -1;
+  const closeModal = useCallback(() => setSelected(null), []);
+  const prevProject = useCallback(() => setSelected(cur => cur ? ordered[(ordered.indexOf(cur) - 1 + ordered.length) % ordered.length] : cur), []);
+  const nextProject = useCallback(() => setSelected(cur => cur ? ordered[(ordered.indexOf(cur) + 1) % ordered.length] : cur), []);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -240,7 +286,7 @@ export default function Home() {
         </ScrollReveal>
       </div>
 
-      {selected && <ProjectModal project={selected} onClose={() => setSelected(null)} />}
+      {selected && <ProjectModal project={selected} onClose={closeModal} onPrev={prevProject} onNext={nextProject} position={`${selectedIndex + 1} / ${ordered.length}`} />}
     </div>
   );
 }

@@ -658,9 +658,9 @@ a.secondary {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -671,57 +671,238 @@ a.secondary {
 .modal {
   position: relative;
   width: 100%;
-  max-width: 680px;
+  max-width: 760px;
   max-height: 90dvh;
-  overflow-y: auto;
-  background: #111;
-  border: 1px solid #cacaca;
-  border-radius: 30px;
-  padding: 32px;
-  color: #cacaca;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  background: #0d0d0d;
+  border: 1px solid #3a3a3a;
+  border-radius: 28px;
+  color: #cacaca;
+  overflow: hidden;
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.8);
   animation: slideUp 0.25s ease;
+}
+
+.modalScroll {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding-bottom: 28px;
+  animation: fadeIn 0.25s ease;
+}
+
+.modalHero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 30px 32px 26px;
+  background: radial-gradient(600px circle at 0% 0%, rgba(255, 255, 255, 0.08), transparent 60%), linear-gradient(180deg, #161616, #0d0d0d);
+  border-bottom: 1px solid #222;
+}
+
+.modalHero .cardHeader {
+  padding-right: 48px;
+}
+
+.modalTitle {
+  font-size: clamp(26px, 5vw, 34px);
+  line-height: 1.15;
+  color: white;
+  font-weight: 700;
+}
+
+.modalLead {
+  font-size: 17px;
+  line-height: 1.65;
+  color: #d0d0d0;
+  max-width: 620px;
 }
 
 .modalClose {
   position: absolute;
-  top: 18px;
-  right: 18px;
-  width: 36px;
-  height: 36px;
+  top: 26px;
+  right: 26px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  border: 1px solid #4a4a4a;
-  background: transparent;
+  border: 1px solid #3a3a3a;
+  background: rgba(0, 0, 0, 0.4);
   color: white;
   cursor: pointer;
   font-size: 14px;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .modalClose:hover {
   background: #2a2a2a;
+  border-color: #8a8a8a;
 }
 
-.highlights {
+.modalSection {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 32px;
+}
+
+.sectionLabel {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8a8a8a;
+}
+
+.modalSection .chips {
+  justify-content: flex-start;
+}
+
+.featureGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.featureItem {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 14px;
+  border-radius: 16px;
+  background: #141414;
+  border: 1px solid #242424;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #e0e0e0;
+}
+
+.featureItem :global(.anticon) {
+  color: #4ade80;
+  margin-top: 3px;
+}
+
+.timeline {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  position: relative;
+}
+
+.timelineItem {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding-bottom: 22px;
+  --accent: #cacaca;
+}
+
+.timelineItem:last-child {
+  padding-bottom: 0;
+}
+
+.timelineItem:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 38px;
+  bottom: 4px;
+  width: 1px;
+  background: linear-gradient(180deg, #3a3a3a, #1f1f1f);
+}
+
+.challenge { --accent: #fb923c; }
+.solution { --accent: #facc15; }
+.result { --accent: #4ade80; }
+
+.timelineIcon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  font-size: 16px;
+}
+
+.timelineLabel {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 8px 0 6px;
+}
+
+.timelineText {
   font-size: 15px;
-  line-height: 1.5;
+  line-height: 1.65;
+  color: #d0d0d0;
 }
 
 .privateNote {
   display: flex;
   gap: 10px;
   align-items: flex-start;
+  margin: 0 32px;
   font-size: 14px;
   line-height: 1.5;
   padding: 14px 16px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px dashed #4a4a4a;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed #3a3a3a;
+}
+
+.privateNote :global(.anticon) {
+  margin-top: 3px;
+}
+
+.modalFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 32px;
+  border-top: 1px solid #222;
+  background: #0a0a0a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.modalNav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #8a8a8a;
+  font-variant-numeric: tabular-nums;
+}
+
+.modalNav button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #3a3a3a;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.modalNav button:hover {
+  background: #2a2a2a;
+  border-color: #8a8a8a;
+}
+
+.badgeFeatured {
+  color: #facc15;
+  background: rgba(250, 204, 21, 0.1);
+  border: 1px solid rgba(250, 204, 21, 0.35);
 }
 
 @keyframes fadeIn {
@@ -754,8 +935,36 @@ a.secondary {
     grid-template-columns: 1fr;
   }
 
+  .modalBackdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
   .modal {
-    padding: 24px 20px;
+    max-height: 92dvh;
+    border-radius: 24px 24px 0 0;
+    border-bottom: none;
+  }
+
+  .modalHero {
+    padding: 24px 20px 22px;
+  }
+
+  .modalClose {
+    top: 20px;
+    right: 18px;
+  }
+
+  .modalSection {
+    padding: 0 20px;
+  }
+
+  .privateNote {
+    margin: 0 20px;
+  }
+
+  .modalFooter {
+    padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
   }
 }
 
