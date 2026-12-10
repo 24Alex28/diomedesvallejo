@@ -338,12 +338,41 @@ a.secondary {
 }
 
 /* ---------- Projects ---------- */
+.projectGroup {
+  width: 100%;
+  max-width: 1320px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.groupLabel {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8a8a8a;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.groupLabel::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #2a2a2a;
+}
+
 .projectGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 32px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
   width: 100%;
-  max-width: 1400px;
+}
+
+.projectGridFeatured {
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
 }
 
 .projectGrid > div {
@@ -351,13 +380,39 @@ a.secondary {
 }
 
 .projectCard {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 14px;
+  gap: 18px;
   width: 100%;
+  padding: 22px;
+  border-radius: 24px;
+  border: 1px solid #2e2e2e;
+  background: linear-gradient(180deg, #141414, #0b0b0b);
+  text-align: left;
   cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.projectCard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(500px circle at 0% 0%, rgba(255, 255, 255, 0.07), transparent 45%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.projectCard:hover {
+  transform: translateY(-6px);
+  border-color: #8a8a8a;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.projectCard:hover::before {
+  opacity: 1;
 }
 
 .projectCard:focus-visible {
@@ -366,8 +421,142 @@ a.secondary {
 }
 
 .featured {
-  border-color: #e8e8e8 !important;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(0, 0, 0, 0.5) 55%) !important;
+  border-color: #5a5a5a;
+  padding: 26px;
+}
+
+.featured::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 24px;
+  right: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cardLogo {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid #262626;
+}
+
+.cardLogo .monogram {
+  border: none;
+  background: none;
+  border-radius: 10px;
+}
+
+.cardCompany {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: #9a9a9a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.cardTitle {
+  font-size: 21px;
+  line-height: 1.25;
+  color: white;
+  font-weight: 700;
+}
+
+.featured .cardTitle {
+  font-size: 24px;
+}
+
+.cardDescription {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #b5b5b5;
+}
+
+.cardHighlights {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #d6d6d6;
+}
+
+.cardHighlights li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.cardHighlights :global(.anticon) {
+  color: #4ade80;
+  margin-top: 3px;
+}
+
+.projectCard .chips {
+  justify-content: flex-start;
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #222;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.cardMore {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: white;
+}
+
+.cardMore :global(.anticon) {
+  transition: transform 0.25s ease;
+}
+
+.projectCard:hover .cardMore :global(.anticon) {
+  transform: translateX(4px);
+}
+
+.cardVisit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: white;
+  color: black;
+  transition: background-color 0.2s ease;
+}
+
+.cardVisit:hover {
+  background: #dcdcdc;
 }
 
 .featuredTag {
@@ -561,7 +750,7 @@ a.secondary {
     justify-content: space-between;
   }
 
-  .projectGrid {
+  .projectGrid, .projectGridFeatured {
     grid-template-columns: 1fr;
   }
 
@@ -571,7 +760,7 @@ a.secondary {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal, .cardContainer, .liveDot, .modal, .modalBackdrop {
+  .reveal, .cardContainer, .projectCard, .liveDot, .modal, .modalBackdrop {
     transition: none;
     animation: none;
   }

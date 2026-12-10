@@ -42,12 +42,42 @@ function StackChips({ items }: { items: tech[] }) {
 function StatusBadge({ link }: { link?: string }) {
   return link
     ? <span className={`${styles.badge} ${styles.badgeLive}`}><span className={styles.liveDot} /> Live</span>
-    : <span className={`${styles.badge} ${styles.badgePrivate}`}><LockFilled /> Internal system</span>
+    : <span className={`${styles.badge} ${styles.badgePrivate}`}><LockFilled /> Private</span>
 }
 
 function ProjectLogo({ photo, name, size }: { photo?: string, name?: string, size: number }) {
   if (photo) return <Image style={{ objectFit: "contain" }} width={size} height={size} src={photo} alt={`${name ?? 'Company'} logo`} />
   return <div className={styles.monogram} style={{ width: size, height: size, fontSize: size / 4.6 }}>{(name ?? '?').slice(0, 6)}</div>
+}
+
+function ProjectCard({ project: p, onOpen }: { project: project, onOpen: () => void }) {
+  const title = p.title.split(' | ')[0];
+  return (
+    <div className={`${styles.projectCard} ${p.featured ? styles.featured : ''}`}
+      role="button" tabIndex={0} aria-label={`${title}: view details`} onClick={onOpen}
+      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen() } }}>
+      <div className={styles.cardHeader}>
+        <div className={styles.cardLogo}><ProjectLogo photo={p.companyPhoto} name={p.companyName} size={p.featured ? 48 : 40} /></div>
+        <span className={styles.cardCompany}>{p.companyName}</span>
+        <StatusBadge link={p.projectLink} />
+      </div>
+
+      <div className={styles.cardBody}>
+        <h3 className={styles.cardTitle}>{title}</h3>
+        <p className={styles.cardDescription}>{p.description}</p>
+        {p.featured && p.highlights && <ul className={styles.cardHighlights}>
+          {p.highlights.map(h => <li key={h}><CheckCircleOutlined /> {h}</li>)}
+        </ul>}
+      </div>
+
+      <StackChips items={p.stack} />
+
+      <div className={styles.cardFooter}>
+        <span className={styles.cardMore}>View details <ArrowRightOutlined /></span>
+        {p.projectLink && <a className={styles.cardVisit} href={p.projectLink} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}>Visit site <ExportOutlined /></a>}
+      </div>
+    </div>
+  )
 }
 
 function ProjectModal({ project, onClose }: { project: project, onClose: () => void }) {
@@ -152,28 +182,17 @@ export default function Home() {
           <p style={{ fontSize: 18, textAlign: "center", maxWidth: 640, lineHeight: 1.6 }}>
             {projects.length} systems in production for companies and a university. Click any project to see the challenge, the solution and the results.
           </p>
-          <div className={styles.projectGrid}>
-            {projects.map((p) =>
-              <ScrollReveal key={p.title}>
-                <div className={`${styles.cardContainer} ${styles.projectCard} ${p.featured ? styles.featured : ''}`} style={cardStyle}
-                  role="button" tabIndex={0} onClick={() => setSelected(p)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(p) } }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", gap: 8, flexWrap: "wrap" }}>
-                    <StatusBadge link={p.projectLink} />
-                    {p.featured && <span className={styles.featuredTag}>★ Featured</span>}
-                  </div>
-                  <div style={{ height: 110, display: "flex", alignItems: "center" }}>
-                    <ProjectLogo photo={p.companyPhoto} name={p.companyName} size={100} />
-                  </div>
-                  <p style={{ fontSize: 20, color: "white", fontWeight: "bold" }}>{p.title}</p>
-                  <p style={{ fontSize: 16, color: "#cacaca", lineHeight: 1.5, flex: 1 }}>{p.description}</p>
-                  <StackChips items={p.stack} />
-                  <div style={{ display: "flex", gap: 10, width: "100%" }}>
-                    <button className={styles.button} onClick={e => { e.stopPropagation(); setSelected(p) }}>View details</button>
-                    {p.projectLink && <a className={`${styles.button} ${styles.buttonPrimary}`} href={p.projectLink} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}>Visit site <ExportOutlined /></a>}
-                  </div>
-                </div>
-              </ScrollReveal>)}
-          </div>
+          {[{ label: 'Featured work', items: projects.filter(p => p.featured), featured: true },
+            { label: 'More projects', items: projects.filter(p => !p.featured), featured: false }].map(group =>
+            <div key={group.label} className={styles.projectGroup}>
+              <p className={styles.groupLabel}>{group.label}</p>
+              <div className={`${styles.projectGrid} ${group.featured ? styles.projectGridFeatured : ''}`}>
+                {group.items.map(p =>
+                  <ScrollReveal key={p.title}>
+                    <ProjectCard project={p} onOpen={() => setSelected(p)} />
+                  </ScrollReveal>)}
+              </div>
+            </div>)}
         </section>
 
         <section id="challenges" className={styles.section} style={sectionStyle} >

@@ -116,6 +116,7 @@ export const projects: project[] = [
         companyPhoto: '/ISFODOSU.gif',
         companyName: 'ISFODOSU',
         title: 'FEM Transportation | ISFODOSU',
+        featured: true,
         description: 'A web and mobile application to manage transportation, with live tracking of buses and students.',
         highlights: [
             'Real-time driver and vehicle location',
