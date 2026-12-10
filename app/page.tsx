@@ -6,15 +6,15 @@ import { stack } from "@/utils";
 import { email, mailto, ordered, principles, shortTitle, socials, storyFor } from "./siteData";
 import s from "./page.module.css";
 
-// Each band takes its client's colour.
-const bands: Record<string, { bg: string, fg: string, soft: string }> = {
-  "milett": { bg: "#cdebdd", fg: "#12392a", soft: "rgba(18,57,42,0.12)" },
-  "claro-bounces": { bg: "#da291c", fg: "#ffffff", soft: "rgba(255,255,255,0.16)" },
-  "claro-promotions": { bg: "#a51f15", fg: "#ffffff", soft: "rgba(255,255,255,0.16)" },
-  "fem-transportation": { bg: "#1f4e9c", fg: "#ffffff", soft: "rgba(255,255,255,0.16)" },
-  "fem-calendar": { bg: "#2c66c4", fg: "#ffffff", soft: "rgba(255,255,255,0.16)" },
-  "maintenance": { bg: "#173a75", fg: "#ffffff", soft: "rgba(255,255,255,0.14)" },
-  "recurring-files": { bg: "#e7eefa", fg: "#173a75", soft: "rgba(23,58,117,0.1)" },
+// Each band is a soft tint of its client's colour; the full brand colour is kept for small accents.
+const bands: Record<string, { bg: string, fg: string, accent: string }> = {
+  "milett": { bg: "#eef7f2", fg: "#14402f", accent: "#2f8f66" },
+  "claro-bounces": { bg: "#fdf2f0", fg: "#6e1810", accent: "#da291c" },
+  "claro-promotions": { bg: "#fbf6f5", fg: "#6e1810", accent: "#da291c" },
+  "fem-transportation": { bg: "#eef3fb", fg: "#163668", accent: "#2c66c4" },
+  "fem-calendar": { bg: "#f6f9fd", fg: "#163668", accent: "#2c66c4" },
+  "maintenance": { bg: "#eef3fb", fg: "#163668", accent: "#2c66c4" },
+  "recurring-files": { bg: "#f6f9fd", fg: "#163668", accent: "#2c66c4" },
 };
 
 export default function Home() {
@@ -35,7 +35,7 @@ export default function Home() {
           <div className={s.swatches} aria-label="Clients">
             {ordered.map(p => {
               const b = bands[p.id ?? ""];
-              return <a key={p.title} href={`#${p.id}`} title={shortTitle(p)} style={{ background: b?.bg }} />;
+              return <a key={p.title} href={`#${p.id}`} title={shortTitle(p)} style={{ background: b?.accent }} />;
             })}
           </div>
         </div>
@@ -45,7 +45,7 @@ export default function Home() {
         {ordered.map(p => {
           const b = bands[p.id ?? ""] ?? bands["recurring-files"];
           const story = storyFor(p);
-          const style = { "--bg": b.bg, "--fg": b.fg, "--soft": b.soft } as CSSProperties;
+          const style = { "--bg": b.bg, "--fg": b.fg, "--accent": b.accent } as CSSProperties;
           return (
             <section key={p.title} id={p.id} className={`${s.band} ${p.featured ? s.bandFeatured : ""}`} style={style}>
               <div className={s.bandHead}>
