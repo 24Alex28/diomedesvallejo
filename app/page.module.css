@@ -28,7 +28,8 @@
 }
 
 .section {
-  height: 100vh;
+  min-height: 100vh;
+  scroll-margin-top: 60px;
 }
 
 .main {
@@ -133,19 +134,40 @@ a.secondary {
   background-color: #5d5c5c;
 }
 
+.button {
+  color: white;
+  gap: 8px;
+  text-align: center;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
 .button:hover {
-  background: var(--button-primary-hover);
-  color: "#cacaca";
-  border-color: transparent;
+  background: #383838;
+  color: #cacaca;
   border: 1px solid #cacaca;
 }
 
+.buttonPrimary {
+  background-color: white;
+  color: black;
+  font-weight: 700;
+}
+
+.buttonPrimary:hover {
+  background-color: #e5e5e5;
+  color: black;
+  border-color: transparent;
+}
+
 .cardContainer {
-  margin-top: 0px;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .cardContainer:hover {
-  margin-top: -20px;
+  transform: translateY(-12px);
+  border-color: #ffffff !important;
+  box-shadow: 0 18px 40px rgba(255, 255, 255, 0.06);
 }
 
 .reveal {
@@ -171,13 +193,7 @@ a.secondary {
   transition: opacity 0.3s ease-in-out;
 }
 
-.techImage {
 
-}
-
-.techImage:hover .textTag{
-  opacity: 1;
-}
 
 @media (hover: hover) and (pointer: fine) {
   a.primary:hover {
@@ -265,4 +281,298 @@ a.secondary {
   display: flex;
   justify-content: space-between;
   /* items at edges on wide screens */
+}
+/* ---------- Navigation ---------- */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 28px;
+  color: #cacaca;
+  transition: background-color 0.3s ease, backdrop-filter 0.3s ease, border-color 0.3s ease;
+  border-bottom: 1px solid transparent;
+}
+
+.navScrolled {
+  background-color: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom-color: #2a2a2a;
+}
+
+.navBrand {
+  color: white;
+  font-weight: 700;
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+.navLinks {
+  display: flex;
+  gap: 22px;
+  font-size: 15px;
+  overflow-x: auto;
+}
+
+.navLinks a {
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.navLinks a:hover {
+  color: white;
+}
+
+.navHighlight {
+  color: black !important;
+  background: white;
+  padding: 4px 14px;
+  border-radius: 99px;
+  font-weight: 700;
+}
+
+/* ---------- Projects ---------- */
+.projectGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 32px;
+  width: 100%;
+  max-width: 1400px;
+}
+
+.projectGrid > div {
+  display: flex;
+}
+
+.projectCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  width: 100%;
+  cursor: pointer;
+}
+
+.projectCard:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+
+.featured {
+  border-color: #e8e8e8 !important;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(0, 0, 0, 0.5) 55%) !important;
+}
+
+.featuredTag {
+  font-size: 12px;
+  color: #facc15;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+.badgeLive {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.12);
+  border: 1px solid rgba(74, 222, 128, 0.4);
+}
+
+.badgePrivate {
+  color: #cacaca;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid #4a4a4a;
+}
+
+.liveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+  animation: pulse 1.8s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.6); }
+  70% { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+}
+
+.monogram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  border: 1px solid #cacaca;
+  color: white;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid #333;
+  color: #e5e5e5;
+  white-space: nowrap;
+}
+
+.chip img {
+  object-fit: contain;
+}
+
+.label {
+  color: white;
+  font-weight: bold;
+}
+
+.challengeText {
+  font-size: 15px;
+  color: #cacaca;
+  text-align: left;
+  padding: 8px 10px;
+  line-height: 1.6;
+}
+
+/* ---------- Project modal ---------- */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn 0.2s ease;
+}
+
+.modal {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: #111;
+  border: 1px solid #cacaca;
+  border-radius: 30px;
+  padding: 32px;
+  color: #cacaca;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: slideUp 0.25s ease;
+}
+
+.modalClose {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #4a4a4a;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.modalClose:hover {
+  background: #2a2a2a;
+}
+
+.highlights {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.privateNote {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px dashed #4a4a4a;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 700px) {
+  .nav {
+    padding: 12px 16px;
+  }
+
+  .navBrand {
+    display: none;
+  }
+
+  .navLinks {
+    gap: 16px;
+    font-size: 14px;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .projectGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal {
+    padding: 24px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .cardContainer, .liveDot, .modal, .modalBackdrop {
+    transition: none;
+    animation: none;
+  }
 }

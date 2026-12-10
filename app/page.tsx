@@ -2,11 +2,11 @@
 import Image from "next/image";
 import styles from "./page.module.css";
 import { Comfortaa, Zen_Loop } from "next/font/google";
-import { BulbFilled, BulbOutlined, CheckCircleOutlined, GithubFilled, LinkedinFilled, MailFilled, SettingOutlined } from "@ant-design/icons";
-import Link from "next/link";
-import { aboutMe, challenges, projects, stack } from "@/utils";
+import { ArrowRightOutlined, BulbFilled, CheckCircleOutlined, CloseOutlined, ExportOutlined, LockFilled, SettingOutlined } from "@ant-design/icons";
+import { aboutMe, challenges, project, projects, stack, tech } from "@/utils";
 import ScrollReveal from "@/hook";
 import Contact from "@/UI/contact";
+import { useEffect, useState } from "react";
 
 
 const font = Comfortaa({
@@ -14,116 +14,214 @@ const font = Comfortaa({
 })
 const font_1 = Zen_Loop({ subsets: ["latin-ext"], weight: "400" })
 
+const navLinks = [
+  { href: '#about', label: 'About' },
+  { href: '#projects', label: 'Projects' },
+  { href: '#challenges', label: 'Challenges' },
+  { href: '#tools', label: 'Tools' },
+  { href: '#contact', label: 'Contact' },
+]
+
+const cardStyle = { border: "1px solid #cacaca", padding: 20, borderRadius: 30, backgroundColor: "rgba(0, 0, 0, 0.5)" } as const
+const sectionStyle = { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flex: 1, gap: 35, zIndex: 1, backgroundColor: "rgba(0, 0, 0, 0.8)", padding: "80px 16px" } as const
+const titleStyle = { fontSize: 'clamp(30px,12vw,90px)', textAlign: "center", color: "white", lineHeight: 1.1 } as const
+
+function StackChips({ items }: { items: tech[] }) {
+  return (
+    <div className={styles.chips}>
+      {items.map(({ name, photo }) =>
+        <span className={styles.chip} key={name}>
+          {photo && <Image width={16} height={16} src={photo} alt="" />}
+          {name}
+        </span>
+      )}
+    </div>
+  )
+}
+
+function StatusBadge({ link }: { link?: string }) {
+  return link
+    ? <span className={`${styles.badge} ${styles.badgeLive}`}><span className={styles.liveDot} /> Live</span>
+    : <span className={`${styles.badge} ${styles.badgePrivate}`}><LockFilled /> Internal system</span>
+}
+
+function ProjectLogo({ photo, name, size }: { photo?: string, name?: string, size: number }) {
+  if (photo) return <Image style={{ objectFit: "contain" }} width={size} height={size} src={photo} alt={`${name ?? 'Company'} logo`} />
+  return <div className={styles.monogram} style={{ width: size, height: size, fontSize: size / 4.6 }}>{(name ?? '?').slice(0, 6)}</div>
+}
+
+function ProjectModal({ project, onClose }: { project: project, onClose: () => void }) {
+  const details = challenges.find(c => c.id && c.id === project.id);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    }
+  }, [onClose]);
+
+  return (
+    <div className={styles.modalBackdrop} onClick={onClose}>
+      <div className={styles.modal} role="dialog" aria-modal="true" aria-label={project.title} onClick={e => e.stopPropagation()}>
+        <button className={styles.modalClose} onClick={onClose} aria-label="Close"><CloseOutlined /></button>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+          <ProjectLogo photo={project.companyPhoto} name={project.companyName} size={64} />
+          <div style={{ flex: 1, minWidth: 200, paddingRight: 36 }}>
+            <h2 style={{ color: "white", fontSize: 24, marginBottom: 8 }}>{project.title}</h2>
+            <StatusBadge link={project.projectLink} />
+          </div>
+        </div>
+
+        <p style={{ fontSize: 17, lineHeight: 1.6 }}>{project.description}</p>
+
+        {project.highlights && <ul className={styles.highlights}>
+          {project.highlights.map(h => <li key={h}><CheckCircleOutlined style={{ color: "#4ade80" }} /> {h}</li>)}
+        </ul>}
+
+        {details && <div style={{ display: "flex", flexDirection: "column", gap: 12, borderTop: "1px solid #333", paddingTop: 16 }}>
+          <p><span className={styles.label}><SettingOutlined style={{ color: "orange" }} /> Challenge: </span>{details.challenge}</p>
+          <p><span className={styles.label}><BulbFilled style={{ color: "yellow" }} /> Solution: </span>{details.solution}</p>
+          <p><span className={styles.label}><CheckCircleOutlined style={{ color: "#4ade80" }} /> Results: </span>{details.result}</p>
+        </div>}
+
+        <StackChips items={project.stack} />
+
+        {project.projectLink
+          ? <a className={`${styles.button} ${styles.buttonPrimary}`} href={project.projectLink} target="_blank" rel="noopener noreferrer">Visit site <ExportOutlined /></a>
+          : <div className={styles.privateNote}>
+            <LockFilled /> This is an internal system for the organization&apos;s staff, so it isn&apos;t open to the public. I&apos;m happy to walk you through it in a call.
+          </div>}
+      </div>
+    </div>
+  )
+}
+
 export default function Home() {
+  const [selected, setSelected] = useState<project | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   return (
     <div style={{ backgroundColor: "#1a1a1a", ...font.style, }}>
+      <nav className={`${styles.nav} ${scrolled ? styles.navScrolled : ''}`}>
+        <a href="#home" className={styles.navBrand}>Diomedes Vallejo</a>
+        <div className={styles.navLinks}>
+          {navLinks.map(l => <a key={l.href} href={l.href} className={l.href === '#projects' ? styles.navHighlight : ''}>{l.label}</a>)}
+        </div>
+      </nav>
+
       <div id="home" style={{ display: "flex", flexDirection: "row", alignItems: "flex-start", justifyContent: "flex-start", height: "100dvh", flexWrap: "wrap", color: "#cacaca", flex: 1 }} className={styles.container}>
-        <Image priority style={{ height: '100dvh', width: "100%", minWidth: "450px", maxWidth: "600px", objectFit: "cover" }} width={700} height={900} src={'/heroImage.jpeg'} alt="Diomedes Valllejo" />
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", flex: 1, gap: 35, top: 0, zIndex: 2, backgroundColor: "rgba(0, 0, 0, 0.8)", padding: 10, }}>
-          <Image width={60} height={60} src={'/bulb.gif'} alt="bulb light" />
-          <h1 style={{ fontSize: 'clamp(30px,20vw,90px)', textAlign: "center", color: "white" }} className={font_1.className}>DO YOU HAVE AN IDEA?</h1>
-          <h2 style={{ fontSize: 20, width: "70%", minWidth: 320, textAlign: "center", fontWeight: "normal" }}>Lets make it happen! my name is <strong style={{ fontWeight: "bold", color: "white" }}>Diomedes Vallejo</strong> and I have been developing people’s dreams and ideas since <strong style={{ fontWeight: "bold", color: "white" }}>2020</strong>.</h2>
-          <h3 style={{ fontSize: 20, width: "70%", minWidth: 320, textAlign: "center" }}>Whether you are <strong style={{ fontWeight: "bold", color: "white" }}>starting</strong> your project or want to <strong style={{ fontWeight: "bold", color: "white" }}>level up</strong>. Im here to take it where it has to be taken.</h3>
+        <Image priority style={{ height: '100dvh', width: "100%", minWidth: "450px", maxWidth: "600px", objectFit: "cover" }} width={700} height={900} src={'/heroImage.jpeg'} alt="Diomedes Vallejo" />
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", flex: 1, gap: 30, top: 0, zIndex: 2, backgroundColor: "rgba(0, 0, 0, 0.8)", padding: "70px 10px 10px" }}>
+          <Image width={60} height={60} src={'/bulb.gif'} alt="Light bulb" unoptimized />
+          <h1 style={titleStyle} className={font_1.className}>DO YOU HAVE AN IDEA?</h1>
+          <h2 style={{ fontSize: 20, width: "70%", minWidth: 300, textAlign: "center", fontWeight: "normal", lineHeight: 1.5 }}>Let&apos;s make it happen! My name is <strong style={{ fontWeight: "bold", color: "white" }}>Diomedes Vallejo</strong>, and I have been turning people&apos;s dreams and ideas into software since <strong style={{ fontWeight: "bold", color: "white" }}>2020</strong>.</h2>
+          <h3 style={{ fontSize: 20, width: "70%", minWidth: 300, textAlign: "center", fontWeight: "normal", lineHeight: 1.5 }}>Whether you are <strong style={{ fontWeight: "bold", color: "white" }}>starting</strong> your project or want to <strong style={{ fontWeight: "bold", color: "white" }}>level it up</strong>, I&apos;m here to take it where it needs to go.</h3>
+          <a href="#projects" className={`${styles.button} ${styles.buttonPrimary}`} style={{ width: "auto", padding: "0 28px", height: 46 }}>See my projects <ArrowRightOutlined /></a>
           <Contact />
         </div>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", flexWrap: "wrap", width: "100%", backgroundColor: "black", color: "#cacaca", flex: 1, height: "100%", gap: 150 }}>
-        <div id="about me" className={styles.section} style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flex: 1, gap: 35, marginTop: 150, top: 0, zIndex: 1, backgroundColor: "rgba(0, 0, 0, 0.8)", padding: 10, height: "100vh", }} >
-          <Image style={{ textAlign: "center", alignSelf: "center", justifySelf: "center" }} width={60} height={60} src={'/bulb.gif'} alt="bulb light" />
-          <h1 style={{ fontSize: 'clamp(30px,20vw,90px)', textAlign: "center", color: "white" }} className={font_1.className}>Something you should know  <span style={{ fontWeight: "bold" }}>about me</span> </h1>
-          <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 40 }}>
-
+      <div style={{ display: "flex", flexDirection: "column", width: "100%", backgroundColor: "black", color: "#cacaca", gap: 60 }}>
+        <section id="about" className={styles.section} style={{ ...sectionStyle, marginTop: 60 }} >
+          <Image width={60} height={60} src={'/bulb.gif'} alt="Light bulb" unoptimized />
+          <h1 style={titleStyle} className={font_1.className}>Something you should know <span style={{ fontWeight: "bold" }}>about me</span></h1>
+          <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", alignItems: "stretch", justifyContent: "center", gap: 40 }}>
             {aboutMe.map(({ icon, description }, index) =>
               <ScrollReveal key={index}>
-                <div className={styles.cardContainer} key={index} style={{ height: "400px", width: "300px", minWidth: 300, textAlign: "center", border: "1px solid #cacaca", padding: 20, borderRadius: 30, backgroundColor: "rgba(0, 0, 0, 0.5)" }}>
+                <div className={styles.cardContainer} style={{ ...cardStyle, minHeight: 400, width: 300, textAlign: "center" }}>
                   {icon}
-                  <p style={{ fontSize: 20, color: "white", fontWeight: "normal", marginTop: 40 }}>{description}</p>
-                </div></ScrollReveal>)}
+                  <p style={{ fontSize: 20, color: "white", fontWeight: "normal", marginTop: 40, lineHeight: 1.5 }}>{description}</p>
+                </div>
+              </ScrollReveal>)}
           </div>
-        </div>
+        </section>
 
-        <div id='projects' className={styles.section} style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flex: 1, gap: 35, top: 0, zIndex: 1, backgroundColor: "rgba(0, 0, 0, 0.8)", padding: 10, position: "inherit", height: "100vh" }} >
-          <Image style={{ textAlign: "center", alignSelf: "center", justifySelf: "center" }} width={60} height={60} src={'/bulb.gif'} alt="bulb light" />
-          <h1 style={{ fontSize: 'clamp(30px,20vw,90px)', textAlign: "center", color: "white" }} className={font_1.className}><span style={{ fontWeight: "bold" }}>Once</span> ideas, <span style={{ fontWeight: "bold" }}>Now</span>  real projects</h1>
-          <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 40 }}>
-
-            {projects.map(({ companyPhoto, description, title, projectLink }, index) =>
-              <ScrollReveal key={index}>
-                <div className={styles.cardContainer} key={index} style={{ height: "500px", width: "300px", minWidth: 300, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", textAlign: "center", border: "1px solid #cacaca", padding: 20, borderRadius: 30, backgroundColor: "rgba(0, 0, 0, 0.5)" }}>
-                  {companyPhoto && <Image style={{ textAlign: "center", alignSelf: "center", justifySelf: "center" }} width={150} height={150} src={companyPhoto} alt="Company Logo" />}
-                  <p style={{ fontSize: 20, color: "white", fontWeight: "bold", marginTop: 5, flex: 1 }}>{title}</p>
-                  <p style={{ fontSize: 20, color: "#cacaca", fontWeight: "normal", flex: 1 }}>{description}</p>
-                  <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, flexWrap: "wrap", marginTop: 10, width: "75%" }}>
-                    {projects[index].stack.map(({name, icon}, i) => <div className={styles.techImage}  key={i}>
-                      <div className={styles.textTag}> <span key={i} style={{ fontSize: 10 }}> {name}</span></div>
-                      <span key={i} style={{ fontSize: 10 }}> {icon}</span>
-                    </div>
-                    )}
+        <section id="projects" className={styles.section} style={sectionStyle} >
+          <Image width={60} height={60} src={'/bulb.gif'} alt="Light bulb" unoptimized />
+          <h1 style={titleStyle} className={font_1.className}><span style={{ fontWeight: "bold" }}>Once</span> ideas, <span style={{ fontWeight: "bold" }}>now</span> real projects</h1>
+          <p style={{ fontSize: 18, textAlign: "center", maxWidth: 640, lineHeight: 1.6 }}>
+            {projects.length} systems in production for companies, a university and a government ministry. Click any project to see the challenge, the solution and the results.
+          </p>
+          <div className={styles.projectGrid}>
+            {projects.map((p) =>
+              <ScrollReveal key={p.title}>
+                <div className={`${styles.cardContainer} ${styles.projectCard} ${p.featured ? styles.featured : ''}`} style={cardStyle}
+                  role="button" tabIndex={0} onClick={() => setSelected(p)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(p) } }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", gap: 8, flexWrap: "wrap" }}>
+                    <StatusBadge link={p.projectLink} />
+                    {p.featured && <span className={styles.featuredTag}>★ Featured</span>}
                   </div>
-                  {projectLink ? <a style={{ color: "white" }} className={styles.button} href={projectLink}>View project</a> : <button className={styles.button}>Private project</button>}
-
-                </div></ScrollReveal>)}
+                  <div style={{ height: 110, display: "flex", alignItems: "center" }}>
+                    <ProjectLogo photo={p.companyPhoto} name={p.companyName} size={100} />
+                  </div>
+                  <p style={{ fontSize: 20, color: "white", fontWeight: "bold" }}>{p.title}</p>
+                  <p style={{ fontSize: 16, color: "#cacaca", lineHeight: 1.5, flex: 1 }}>{p.description}</p>
+                  <StackChips items={p.stack} />
+                  <div style={{ display: "flex", gap: 10, width: "100%" }}>
+                    <button className={styles.button} onClick={e => { e.stopPropagation(); setSelected(p) }}>View details</button>
+                    {p.projectLink && <a className={`${styles.button} ${styles.buttonPrimary}`} href={p.projectLink} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}>Visit site <ExportOutlined /></a>}
+                  </div>
+                </div>
+              </ScrollReveal>)}
           </div>
-        </div>
+        </section>
 
-        <div id='achievements' className={styles.section} style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flex: 1, gap: 35, top: 0, zIndex: 1, backgroundColor: "rgba(0, 0, 0, 0.8)", padding: 10, position: "inherit", height: "100vh" }} >
-          <Image style={{ textAlign: "center", alignSelf: "center", justifySelf: "center" }} width={60} height={60} src={'/bulb.gif'} alt="bulb light" />
-          <h1 style={{ fontSize: 'clamp(30px,20vw,90px)', textAlign: "center", color: "white" }} className={font_1.className}>No <span style={{ color: "white", fontWeight: "bold" }}>challenge</span> is too big to be <span style={{ color: "white", fontWeight: "bold" }}>handled</span></h1>
-          <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 40 }}>
-
+        <section id="challenges" className={styles.section} style={sectionStyle} >
+          <Image width={60} height={60} src={'/bulb.gif'} alt="Light bulb" unoptimized />
+          <h1 style={titleStyle} className={font_1.className}>No <span style={{ fontWeight: "bold" }}>challenge</span> is too big to be <span style={{ fontWeight: "bold" }}>handled</span></h1>
+          <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", alignItems: "stretch", justifyContent: "center", gap: 40 }}>
             {challenges.map(({ companyPhoto, challenge, result, solution, companyName }, index) =>
               <ScrollReveal key={index}>
-                <div className={styles.cardContainer} key={index} style={{ minHeight: "300px", width: "100%", maxWidth: "720px", minWidth: 300, gap: 10, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", textAlign: "center", border: "1px solid #cacaca", padding: 20, borderRadius: 30, backgroundColor: "rgba(0, 0, 0, 0.5)" }}>
-                  {companyPhoto && <Image style={{ textAlign: "center", alignSelf: "center", justifySelf: "center" }} width={40} height={40} src={companyPhoto} alt="Company Logo" />}
-                  <p style={{ fontSize: 15, fontWeight: "bolder", color: "white", flex: 1, textAlign: "center" }}>{companyName}</p>
-                  <div id="challenge" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flex: 1, gap: 10, marginRight: 'clamp(0px, 2vw, 80px)', flexWrap: "wrap" }}>
-                    <p style={{ fontSize: 15, fontWeight: "bolder", color: "#cacaca", flex: 1, textAlign: "justify", padding: 10, borderRadius: 10, }}><span style={{ color: "white", fontWeight: "bold" }}><SettingOutlined style={{ color: "orange" }} /> Challenge: </span>{challenge}</p>
-                    <p style={{ fontSize: 15, color: "#cacaca", fontWeight: "normal", flex: 1, textAlign: "justify", padding: 10, borderRadius: 15 }}><span style={{ color: "white", fontWeight: "bold" }}><BulbFilled style={{ color: "yellow" }} /> Solution: </span>{solution}</p>
-                    <p style={{ fontSize: 15, color: "#cacaca", fontWeight: "normal", flex: 1, textAlign: "justify", padding: 10, borderRadius: 15 }}><span style={{ color: "white", fontWeight: "bold" }}><CheckCircleOutlined style={{ color: "green" }} /> Results: </span>{result}</p>
-
+                <div className={styles.cardContainer} style={{ ...cardStyle, minHeight: 300, width: "100%", maxWidth: 720, minWidth: 300, gap: 10, display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" }}>
+                  <ProjectLogo photo={companyPhoto} name={companyName.split(' |')[0]} size={40} />
+                  <p style={{ fontSize: 16, fontWeight: "bolder", color: "white" }}>{companyName}</p>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                    <p className={styles.challengeText}><span className={styles.label}><SettingOutlined style={{ color: "orange" }} /> Challenge: </span>{challenge}</p>
+                    <p className={styles.challengeText}><span className={styles.label}><BulbFilled style={{ color: "yellow" }} /> Solution: </span>{solution}</p>
+                    <p className={styles.challengeText}><span className={styles.label}><CheckCircleOutlined style={{ color: "#4ade80" }} /> Results: </span>{result}</p>
                   </div>
-
-
-                </div></ScrollReveal>)}
+                </div>
+              </ScrollReveal>)}
           </div>
-        </div>
+        </section>
 
-        <div id="frameworks and tools" className={styles.section} style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flex: 1, gap: 35, top: 0, zIndex: 1, backgroundColor: "rgba(0, 0, 0, 0.8)", padding: 10, position: "inherit", height: "100vh" }} >
-          <Image style={{ textAlign: "center", alignSelf: "center", justifySelf: "center" }} width={60} height={60} src={'/bulb.gif'} alt="bulb light" />
-          <h1 style={{ fontSize: 'clamp(30px,20vw,90px)', textAlign: "center", color: "white" }} className={font_1.className}><span style={{ fontWeight: "bold" }}>Right</span> tools, <span style={{ fontWeight: "bold" }}>Faster </span>deployment</h1>
-          <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 40 }}>
-
-            {stack.map(({ companyPhoto, description, title , stack}, index) =>
+        <section id="tools" className={styles.section} style={sectionStyle} >
+          <Image width={60} height={60} src={'/bulb.gif'} alt="Light bulb" unoptimized />
+          <h1 style={titleStyle} className={font_1.className}><span style={{ fontWeight: "bold" }}>Right</span> tools, <span style={{ fontWeight: "bold" }}>faster</span> deployment</h1>
+          <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", alignItems: "stretch", justifyContent: "center", gap: 40 }}>
+            {stack.map(({ companyPhoto, description, title, stack }, index) =>
               <ScrollReveal key={index}>
-                <div className={styles.cardContainer} key={index} style={{ height: "400px", width: "300px", minWidth: 300, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", textAlign: "center", border: "1px solid #cacaca", padding: 20, borderRadius: 30, backgroundColor: "rgba(0, 0, 0, 0.5)" }}>
-                  {companyPhoto && <Image style={{ textAlign: "center", alignSelf: "center", justifySelf: "center" }} width={150} height={150} src={companyPhoto} alt="Company Logo" />}
-                  <p style={{ fontSize: 20, color: "white", fontWeight: "bold", marginTop: 5, flex: 1 }}>{title}</p>
-                  <p style={{ fontSize: 20, color: "#cacaca", fontWeight: "normal", flex: 1 }}>{description}</p>
-                  <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, flexWrap: "wrap", marginTop: 10, width: "100%" }}>
-                    {stack.map(({name, icon}, i) => <div className={styles.techImage}  key={i}>
-                      <div className={styles.textTag}> <span key={i} style={{ fontSize: 10 }}> {name}</span></div>
-                      <span key={i} style={{ fontSize: 10 }}> {icon}</span>
-                    </div>
-                    )}
-                  </div>
-                </div></ScrollReveal>)}
+                <div className={styles.cardContainer} style={{ ...cardStyle, minHeight: 420, width: 300, display: "flex", flexDirection: "column", alignItems: "center", gap: 12, textAlign: "center" }}>
+                  {companyPhoto && <Image width={150} height={150} src={companyPhoto} alt="" />}
+                  <p style={{ fontSize: 20, color: "white", fontWeight: "bold" }}>{title}</p>
+                  <p style={{ fontSize: 17, color: "#cacaca", lineHeight: 1.5, flex: 1 }}>{description}</p>
+                  <StackChips items={stack} />
+                </div>
+              </ScrollReveal>)}
           </div>
-        </div>
+        </section>
 
-
-        <ScrollReveal key={'contact me'}> <div id="contact me" className={styles.section} style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flex: 1, marginBottom: "clamp(1px , 20vw, 10px)", gap: 35, top: 0, zIndex: 1, backgroundColor: "rgba(0, 0, 0, 0.8)", padding: 10, position: "inherit", height: "100vh" }} >
-
-          <Image style={{ textAlign: "center", alignSelf: "center", justifySelf: "center" }} width={60} height={60} src={'/bulb.gif'} alt="bulb light" />
-          <h1 style={{ fontSize: 'clamp(30px,20vw,90px)', textAlign: "center", color: "white" }} className={font_1.className}>Still thinking about it? <span style={{ fontWeight: "bold" }}>let&apos;s talk</span></h1>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 40 }}>
-            <Image style={{ objectFit: "cover", borderRadius: "100%" }} width={260} height={260} src={'/heroImage.jpeg'} alt="Diomedes Valllejo" />
-          </div>
-          <Contact />
-        </div>
+        <ScrollReveal key={'contact'}>
+          <section id="contact" className={styles.section} style={{ ...sectionStyle, marginBottom: 20 }} >
+            <Image width={60} height={60} src={'/bulb.gif'} alt="Light bulb" unoptimized />
+            <h1 style={titleStyle} className={font_1.className}>Still thinking about it? <span style={{ fontWeight: "bold" }}>Let&apos;s talk</span></h1>
+            <Image style={{ objectFit: "cover", borderRadius: "100%" }} width={260} height={260} src={'/heroImage.jpeg'} alt="Diomedes Vallejo" />
+            <Contact />
+          </section>
         </ScrollReveal>
       </div>
+
+      {selected && <ProjectModal project={selected} onClose={() => setSelected(null)} />}
     </div>
   );
 }
