@@ -318,6 +318,11 @@ a.secondary {
   gap: 22px;
   font-size: 15px;
   overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.navLinks::-webkit-scrollbar {
+  display: none;
 }
 
 .navLinks a {
