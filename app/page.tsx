@@ -2,10 +2,10 @@ import "@fontsource-variable/unbounded";
 import "@fontsource-variable/dm-sans";
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { stack } from "@/utils";
 import { email, mailto, ordered, principles, shortTitle, socials, storyFor } from "./siteData";
 import { Devices, ScreenKind, Tile } from "./components/Mockups";
 import { ProjectIndex, RevealOnScroll } from "./components/Motion";
+import Tools from "./components/Tools";
 import s from "./page.module.css";
 
 // Each band is a soft tint of its client's colour; the full brand colour is kept for accents.
@@ -137,15 +137,7 @@ export default function Home() {
 
       <section id="tools" className={s.plain}>
         <h2 className={s.sectionTitle}>Tools</h2>
-        <div className={s.grid}>
-          {stack.map(g => (
-            <div key={g.title} className={s.toolCard}>
-              <h3>{g.title}</h3>
-              <p>{g.description}</p>
-              <div className={s.chips}>{g.stack.map(t => <span key={t.name}>{t.name}</span>)}</div>
-            </div>
-          ))}
-        </div>
+        <Tools />
       </section>
 
       <footer className={s.contact}>
