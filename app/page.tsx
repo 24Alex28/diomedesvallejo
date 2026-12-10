@@ -150,7 +150,7 @@ export default function Home() {
           <Image width={60} height={60} src={'/bulb.gif'} alt="Light bulb" unoptimized />
           <h1 style={titleStyle} className={font_1.className}><span style={{ fontWeight: "bold" }}>Once</span> ideas, <span style={{ fontWeight: "bold" }}>now</span> real projects</h1>
           <p style={{ fontSize: 18, textAlign: "center", maxWidth: 640, lineHeight: 1.6 }}>
-            {projects.length} systems in production for companies, a university and a government ministry. Click any project to see the challenge, the solution and the results.
+            {projects.length} systems in production for companies and a university. Click any project to see the challenge, the solution and the results.
           </p>
           <div className={styles.projectGrid}>
             {projects.map((p) =>

@@ -48,7 +48,6 @@ export const techStack = {
     JavaScript: { name: 'JavaScript', photo: '/js.png' },
     Vercel: { name: 'Vercel', photo: '/vercel.svg' },
     Appscripts: { name: 'Google Apps Script', photo: '/appscripts.png' },
-    Supabase: { name: 'Supabase' },
     GoogleCalendar: { name: 'Google Calendar API' },
     NextAuth: { name: 'NextAuth' },
     TypeScript: { name: 'TypeScript' },
@@ -85,19 +84,6 @@ export const projects: project[] = [
             'AI assistant for customer service and sales',
         ],
         stack: [techStack.Nextjs, techStack.Firebase, techStack.Neon, techStack.Postgres, techStack.Gemini],
-    },
-    {
-        id: 'plan-mejora',
-        companyName: 'MINERD',
-        title: 'Teacher Improvement Plan | MINERD',
-        description: 'A platform to monitor teacher training plans: teachers build their own improvement plan, mentors follow up and upload evidence, and authorities approve it.',
-        featured: true,
-        highlights: [
-            'Role-based permissions, access auditing and Google sign-in',
-            'Annual Excel import tested with 30,000 teachers and 150,000 results',
-            'Secure evidence uploads with signed URLs and file verification',
-        ],
-        stack: [techStack.Nextjs, techStack.TypeScript, techStack.Supabase, techStack.Postgres, techStack.Vercel],
     },
     {
         id: 'claro-bounces',
@@ -208,13 +194,6 @@ export const challenges: challenge[] = [
         challenge: 'The design: the website had to be modern and SEO-friendly, with an AI customer-service assistant that is always visible.',
         solution: `I made the hero section move to the background when the user scrolls down and return to the front when the user scrolls up. A floating button gives access to the AI assistant at any moment.`,
         result: 'A smooth, fast and easy-to-use web application with a score of 100 in SEO on Google Lighthouse and AI integration for customer service and sales.'
-    },
-    {
-        id: 'plan-mejora',
-        companyName: 'MINERD | Teacher Improvement Plan',
-        challenge: 'Loading the yearly data of thousands of schools and teachers from Excel without leaving the database half-updated when a file has errors.',
-        solution: 'The whole file is validated first without writing anything, returning an Excel with errors row by row. Only when it is clean is it applied in a single transaction, creating or updating records by ID so it can be reloaded safely.',
-        result: 'Tested with 3,000 schools, 30,000 teachers and 150,000 results: validation takes about 7 seconds and the import about 12 seconds.'
     },
     {
         id: 'claro-bounces',
