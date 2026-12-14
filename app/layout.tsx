@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { GoogleTagManager } from "@next/third-parties/google";
 import "./globals.css";
+
+const GTM_ID = "GTM-WHJ77RBR";
 
 export const metadata: Metadata = {
   title: "Diomedes Vallejo | Full stack developer",
@@ -26,6 +29,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <GoogleTagManager gtmId={GTM_ID} />
       <body>{children}</body>
     </html>
   );
